@@ -118,12 +118,8 @@ fun AppSidebar(
             ) {
                 AnimatedVisibility(visible = expanded, enter = fadeIn(), exit = fadeOut()) {
                     Text(
-                        text = "Spotube",
-                        style = AppTheme.typography.headlineLarge.copy(
-                            fontFamily = FontFamily(
-                                listOf(Font(Res.font.cookie_regular, weight = FontWeight.Normal))
-                            )
-                        ),
+                        text = "Conflux",
+                        style = AppTheme.typography.headlineMedium,
                         color = AppTheme.colors.onSurface
                     )
                 }
