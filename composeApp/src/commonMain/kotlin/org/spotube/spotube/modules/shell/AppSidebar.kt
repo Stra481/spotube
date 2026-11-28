@@ -142,10 +142,10 @@ fun AppSidebar(
                         val isGroupExpanded = groupExpansion[entry.title.key] ?: true
                         MillenniumSidebarGroup(
                             expanded = isGroupExpanded,
-                            collapsible = true,
+                            collapsible = false,
                             groupSpacing = 0.dp,
                             onExpandedChange = { groupExpansion[entry.title.key] = it }) {
-                            MillenniumSidebarGroupLabel(stringResource(entry.title))
+                            Spacer(Modifier.size(width = 1.dp, height = 14.dp))
                             MillenniumSidebarGroupContent(
                                 contentSpacing = 0.dp
                             ) {

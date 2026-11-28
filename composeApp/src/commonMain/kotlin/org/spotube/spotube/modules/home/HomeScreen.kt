@@ -25,6 +25,10 @@ import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumButtonStyle
 import org.spotube.millennium.theme.MillenniumTheme
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -143,7 +147,7 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
             title = {
                 if (isSmallScreen) {
                     Text(
-                        "Spotube",
+                        "Conflux",
                         style = AppTheme.typography.headlineLarge.copy(
                             fontFamily = FontFamily(
                                 listOf(Font(Res.font.cookie_regular, weight = FontWeight.Normal))
@@ -152,7 +156,11 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                         color = AppTheme.colors.onSurface
                     )
                 } else {
-                    Text(stringResource(Res.string.home_title_browse))
+                    Text(
+                        stringResource(Res.string.home_title_browse),
+                        style = AppTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
             },
@@ -246,7 +254,7 @@ private fun HomeContent(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+        verticalArrangement = Arrangement.spacedBy(32.dp)
     ) {
         when (state) {
             is HomeScreenState.Loading -> {
@@ -411,7 +419,7 @@ private fun HomeSection(
         Text(
             text = title,
             style = AppTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp).offset(y = (-12).dp)
         )
 
@@ -450,15 +458,22 @@ private fun GenreTabs(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         items(genres) { genre ->
-            MillenniumButton(
-                onClick = { onGenreSelected(genre.id) },
-                style = if (selectedGenreId == genre.id) {
-                    MillenniumButtonStyle.Primary
-                } else {
-                    MillenniumButtonStyle.Secondary
-                }
+            val selected = selectedGenreId == genre.id
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        if (selected) Color.White else Color.White.copy(alpha = 0.10f)
+                    )
+                    .clickable { onGenreSelected(genre.id) }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Text(genre.name)
+                Text(
+                    genre.name,
+                    color = if (selected) Color(0xFF0A0C1F) else Color.White,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
