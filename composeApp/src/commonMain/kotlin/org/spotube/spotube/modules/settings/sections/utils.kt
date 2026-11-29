@@ -95,11 +95,12 @@ internal fun LazyListScope.settingsSectionHeader(title: StringResource) {
     item {
         Text(
             text = stringResource(title),
-            style = AppTheme.typography.labelMedium,
-            color = Color.Gray,
+            style = AppTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = AppTheme.colors.onSurface,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 4.dp)
         )
     }
 }
@@ -200,21 +201,10 @@ internal fun LazyListScope.settingsSectionCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 4.dp)
-                .millenniumSurface(
-                    background = millenniumPanelBrush(MillenniumTheme.colors),
-                    shape = AppTheme.shapes.medium,
-                    borderColor = MillenniumTheme.colors.border,
-                    borderWidth = 1.dp,
-                    shadowElevation = 6.dp)
-                .padding(top = 4.dp, bottom = 4.dp)
         ) {
-            items.forEachIndexed { index, content ->
-                if (index > 0) {
-                    MillenniumSeparator()
-                }
+            items.forEach { content ->
                 content()
             }
         }
     }
 }
-

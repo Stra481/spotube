@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +49,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -100,7 +108,10 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.spotube.millennium.composables.MillenniumDropdownMenu
 import org.spotube.millennium.composables.MillenniumIcon
-import org.spotube.millennium.composables.MillenniumIconButton
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Path
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumSeparator
 import org.spotube.millennium.composables.MillenniumSlider
@@ -227,13 +238,12 @@ fun AppLargePlayer(
 
     // A translucent tint (not near-opaque) so the blurred art behind still reads through, and
     // the material's watery caustics sit on top of it.
-    val surfaceTint = AppTheme.colors.surface.copy(alpha = 0.6f)
+    val surfaceTint = Color(0xFF05060F).copy(alpha = 0.94f)
 
     Column(
         modifier = modifier
             .windowInsetsPadding(WindowInsets.navigationBars)
     ) {
-        MillenniumSeparator(modifier = Modifier.fillMaxWidth())
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -259,8 +269,8 @@ fun AppLargePlayer(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(6.dp))
                             .background(AppTheme.colors.surfaceContainerHighest)
                     ) {
                         AsyncImage(
@@ -278,6 +288,7 @@ fun AppLargePlayer(
                         Text(
                             text = playerUiState.title,
                             style = AppTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -298,43 +309,12 @@ fun AppLargePlayer(
                 }
 
                 Column(
-                    modifier = Modifier.weight(1.1f),
+                    modifier = Modifier.weight(1.4f),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    MillenniumSlider(
-                        value = seekProgress,
-                        onValueChange = {
-                            seekProgress = it
-                            isSeeking = true
-                        },
-                        onValueChangeFinished = {
-                            isSeeking = false
-                            onSeekFinished()
-                        },
-                        enabled = playerUiState.seekDuration.inWholeMilliseconds > 0L,
-                        label = stringResource(Res.string.player_seek_label),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = formatPlayerTime(playerUiState.position),
-                            style = AppTheme.typography.labelSmall,
-                            color = AppTheme.colors.onSurfaceVariant
-                        )
-                        Text(
-                            text = formatPlayerTime(playerUiState.displayDuration),
-                            style = AppTheme.typography.labelSmall,
-                            color = AppTheme.colors.onSurfaceVariant
-                        )
-                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth()
+                        horizontalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
                         MillenniumIconButton(
                             onClick = ::onShuffleToggle,
@@ -358,29 +338,19 @@ fun AppLargePlayer(
                         ) {
                             MillenniumIcon(Iconsax.IconsaxPrevious, contentDescription = stringResource(Res.string.player_previous_content_description))
                         }
-                        Box(modifier = Modifier.size(48.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF2B35F0))
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopStart)
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color.White)
-                                    .clickable(onClick = ::onPlayPause),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                MillenniumIcon(
-                                    if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
-                                    contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_or_pause_content_description),
-                                    tint = Color(0xFF0A0C1F)
-                                )
-                            }
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Color.White)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = ::onPlayPause
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PlayPauseGlyph(playerUiState.isPlaying)
                         }
                         MillenniumIconButton(
                             onClick = ::onSkipNext,
@@ -409,13 +379,43 @@ fun AppLargePlayer(
                             )
                         }
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = formatPlayerTime(playerUiState.position),
+                            style = AppTheme.typography.labelSmall,
+                            color = AppTheme.colors.onSurfaceVariant
+                        )
+                        SpotifySlider(
+                            value = seekProgress,
+                            onValueChange = {
+                                seekProgress = it
+                                isSeeking = true
+                            },
+                            onValueChangeFinished = {
+                                isSeeking = false
+                                onSeekFinished()
+                            },
+                            enabled = playerUiState.seekDuration.inWholeMilliseconds > 0L,
+                            label = stringResource(Res.string.player_seek_label),
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = formatPlayerTime(playerUiState.displayDuration),
+                            style = AppTheme.typography.labelSmall,
+                            color = AppTheme.colors.onSurfaceVariant
+                        )
+                    }
                 }
 
-                Column(
+                Row(
                     modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.End
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
                         MillenniumIconButton(
                             style = MillenniumIconButtonStyle.Quiet, onClick = onQueue
                         ) {
@@ -495,8 +495,6 @@ fun AppLargePlayer(
                                     playerOptionsViewModel.showTrackDetails()
                                 })
                         }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
                         MillenniumIconButton(
                             style = MillenniumIconButtonStyle.Quiet,
                             onClick = {
@@ -520,7 +518,7 @@ fun AppLargePlayer(
                                 contentDescription = stringResource(if (playerUiState.volume <= 0f) Res.string.player_unmute_content_description else Res.string.player_mute_content_description)
                             )
                         }
-                        MillenniumSlider(
+                        SpotifySlider(
                             value = playerUiState.volume,
                             onValueChange = {
                                 lastNonZeroVolume = it
@@ -529,12 +527,105 @@ fun AppLargePlayer(
                                 }
                             },
                             label = stringResource(Res.string.player_volume_label),
-                            modifier = Modifier.fillMaxWidth(0.62f)
+                            modifier = Modifier.width(120.dp)
                         )
-                    }
                 }
             }
         }
     }
 
+}
+
+// Fine barre blanche façon Spotify (progression et volume).
+@Composable
+private fun SpotifySlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    onValueChangeFinished: () -> Unit = {},
+    enabled: Boolean = true,
+    label: String? = null
+) {
+    var widthPx by remember { mutableFloatStateOf(1f) }
+    Box(
+        modifier = modifier
+            .height(16.dp)
+            .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                detectTapGestures { offset ->
+                    onValueChange((offset.x / widthPx).coerceIn(0f, 1f))
+                    onValueChangeFinished()
+                }
+            }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                detectHorizontalDragGestures(
+                    onDragEnd = { onValueChangeFinished() },
+                    onDragCancel = { onValueChangeFinished() }
+                ) { change, _ ->
+                    change.consume()
+                    onValueChange((change.position.x / widthPx).coerceIn(0f, 1f))
+                }
+            },
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Color.White.copy(alpha = 0.3f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(value.coerceIn(0f, 1f))
+                    .fillMaxHeight()
+                    .background(Color.White)
+            )
+        }
+    }
+}
+
+// Bouton d'icône plat façon Spotify: pas de fond, pas de cadre, juste l'icône.
+@Composable
+private fun MillenniumIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    style: MillenniumIconButtonStyle = MillenniumIconButtonStyle.Quiet,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .then(if (enabled) Modifier else Modifier.alpha(0.4f))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+    }
+}
+
+// Icône lecture/pause pleine et plate (2D), dessinée à la main.
+@Composable
+private fun PlayPauseGlyph(isPlaying: Boolean) {
+    Canvas(Modifier.size(16.dp)) {
+        val w = size.width
+        val h = size.height
+        val path = Path()
+        if (isPlaying) {
+            path.moveTo(w * 0.15f, 0f); path.lineTo(w * 0.40f, 0f)
+            path.lineTo(w * 0.40f, h); path.lineTo(w * 0.15f, h); path.close()
+            path.moveTo(w * 0.60f, 0f); path.lineTo(w * 0.85f, 0f)
+            path.lineTo(w * 0.85f, h); path.lineTo(w * 0.60f, h); path.close()
+        } else {
+            path.moveTo(w * 0.22f, 0f)
+            path.lineTo(w * 0.95f, h * 0.5f)
+            path.lineTo(w * 0.22f, h)
+            path.close()
+        }
+        drawPath(path, Color(0xFF0A0C1F))
+    }
 }

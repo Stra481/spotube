@@ -22,7 +22,11 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -153,21 +157,34 @@ fun AppShell(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(MillenniumTheme.colors.background)
-                            .hazeSource(state = bgHazeState) // <-- Put it here!
+                            .background(Color.Black)
+                            .hazeSource(state = bgHazeState)
                     )
                     Column(modifier = Modifier.fillMaxSize()) {
-                        Row(modifier = Modifier.weight(1f)) {
-                            AppSidebar(
-                                navigator = navigator,
-                                navigationState = navigationState
-                            )
-                            MillenniumSeparator(
-                                modifier = Modifier.fillMaxHeight(),
-                                vertical = true
-                            )
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Box(
-                                modifier = Modifier.weight(1f).fillMaxHeight().hazeSource(hazeState)
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF121212))
+                            ) {
+                                AppSidebar(
+                                    navigator = navigator,
+                                    navigationState = navigationState
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF121212))
+                                    .hazeSource(hazeState)
                             ) {
                                 content()
                             }

@@ -47,6 +47,10 @@ import kotlin.math.sin
 
 import org.spotube.spotube.modules.settings.Theme
 import org.spotube.spotube.modules.settings.UserSettings
+import org.spotube.millennium.composables.MillenniumButtonMotion
+import org.spotube.millennium.composables.MillenniumButtonTheme
+import org.spotube.millennium.composables.defaultMillenniumButtonTheme
+import org.spotube.millennium.theme.MillenniumControlState
 import org.spotube.millennium.composables.MillenniumModalBottomSheetTheme
 import org.spotube.millennium.composables.MillenniumSidebarTheme
 import org.spotube.millennium.composables.MillenniumTooltipHost
@@ -203,12 +207,12 @@ val AppDefaultShapes = AppShapes(
  */
 private val SiliconDarkColors = MillenniumColors(
     background = Color.Transparent,
-    surface = Color(0xCC11142F),
-    raised = Color(0xD9151939),
-    inset = Color(0xB30D1026),
-    text = Color(0xFFF5F7FF),
-    muted = Color(0xFF8E94B8),
-    border = Color(0xFF1F2450),
+    surface = Color(0xFF121212),
+    raised = Color(0xFF1F1F1F),
+    inset = Color(0xFF0A0A0A),
+    text = Color(0xFFFFFFFF),
+    muted = Color(0xFFB3B3B3),
+    border = Color(0xFF2A2A2A),
     highlight = Color.Transparent,
     accent = Color(0xFF5B6BFF),
     accentTop = Color(0xFF3340F0),
@@ -216,7 +220,7 @@ private val SiliconDarkColors = MillenniumColors(
     onAccent = Color.White,
     success = Color(0xFF5EE6A8),
     danger = Color(0xFFFF6B81),
-    scrim = Color(0xCC03040F),
+    scrim = Color(0xCC000000),
 )
 
 private val SiliconColorSchemes = MillenniumColorSchemes(dark = SiliconDarkColors)
@@ -279,7 +283,12 @@ fun SpotubeTheme(
                     )
                 ),
                 modalBottomSheetTheme = compactModalBottomSheetTheme(),
-                sidebarTheme = flatSidebarTheme()
+                sidebarTheme = flatSidebarTheme(),
+                buttonTheme = modernButtonTheme(
+                    accent = accent,
+                    onAccent = if (accent.luminance() > 0.5f) Color(0xFF0A0C1F) else Color.White,
+                    danger = SiliconDarkColors.danger
+                )
             ),
             light = lightTheme.copy(
                 topAppBarTheme = MillenniumTopAppBarTheme(
@@ -309,11 +318,7 @@ fun SpotubeTheme(
                             val dy = sin(rad).toFloat()
                             val half = max(size.width, size.height) / 2f
                             drawRect(
-                                Brush.linearGradient(
-                                    colors = listOf(c1, c2),
-                                    start = center - Offset(dx, dy) * half,
-                                    end = center + Offset(dx, dy) * half
-                                )
+                                SolidColor(Color.Black)
                             )
                         }
                 ) {
@@ -322,6 +327,54 @@ fun SpotubeTheme(
             }
         }
     }
+}
+
+/** Boutons modernes façon Spotify : pilules plates, sans ombre ni reflet, hover discret. */
+private fun modernButtonTheme(accent: Color, onAccent: Color, danger: Color): MillenniumButtonTheme {
+    val base = defaultMillenniumButtonTheme()
+    val pill = RoundedCornerShape(50)
+    val motion = MillenniumButtonMotion(hoverScale = 1.04f, pressedScale = 0.97f)
+    val clear = Color.Transparent
+
+    fun filled(
+        source: MillenniumControlStateProperty<org.spotube.millennium.composables.MillenniumButtonThemeProperties>,
+        normal: Color,
+        hover: Color,
+        pressed: Color,
+        foreground: Color
+    ) = MillenniumControlStateProperty.resolveWith { state ->
+        val bg = when (state) {
+            MillenniumControlState.Hovered -> hover
+            MillenniumControlState.Pressed -> pressed
+            else -> normal
+        }
+        source.resolve(state).copy(
+            background = SolidColor(bg),
+            foreground = foreground,
+            shape = pill,
+            borderWidth = 0.dp,
+            borderColor = clear,
+            shadowElevation = 0.dp,
+            innerGlowColor = clear,
+            bottomRimColor = clear,
+            motion = motion
+        )
+    }
+
+    return base.copy(
+        primary = filled(base.primary, accent, lerp(accent, Color.White, 0.15f), lerp(accent, Color.Black, 0.15f), onAccent),
+        secondary = filled(
+            base.secondary,
+            Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.08f),
+            Color.White
+        ),
+        quiet = filled(
+            base.quiet,
+            clear, Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.04f),
+            Color.White
+        ),
+        danger = filled(base.danger, danger, lerp(danger, Color.White, 0.15f), lerp(danger, Color.Black, 0.15f), Color.White)
+    )
 }
 
 /** Barre latérale à plat : sans fond, sans cadre, avec un liseré clair sur l'élément actif. */
@@ -344,9 +397,28 @@ private fun flatSidebarTheme(): MillenniumSidebarTheme {
             base.footer.resolve(state).copy(background = clear, dividerWidth = 0.dp)
         },
         item = base.item.copy(
+            default = base.item.default.copy(
+                borderColor = Color.Transparent,
+                borderWidth = 0.dp,
+                shadowElevation = 0.dp,
+                innerGlowColor = Color.Transparent
+            ),
+            hovered = base.item.hovered.copy(
+                background = SolidColor(Color.White.copy(alpha = 0.06f)),
+                borderColor = Color.Transparent,
+                borderWidth = 0.dp,
+                shadowElevation = 0.dp,
+                innerGlowColor = Color.Transparent
+            ),
             selected = base.item.selected.copy(
-                borderColor = Color.White.copy(alpha = 0.85f),
-                borderWidth = 2.dp
+                background = SolidColor(Color.White.copy(alpha = 0.12f)),
+                foreground = Color.White,
+                iconTint = Color.White,
+                borderColor = Color.Transparent,
+                borderWidth = 0.dp,
+                shadowElevation = 0.dp,
+                innerGlowColor = Color.Transparent,
+                selectedIndicatorColor = Color.Transparent
             )
         )
     )

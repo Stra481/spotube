@@ -26,6 +26,15 @@ import org.spotube.millennium.composables.MillenniumButtonStyle
 import org.spotube.millennium.theme.MillenniumTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.launch
+import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.audioplayer.QueueEntry
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -304,20 +313,13 @@ private fun HomeContent(
             }
 
             is HomeScreenState.Data -> {
-                if (state.featuredItems.isNotEmpty()) {
-                    item {
-                        FeaturedCarousel(items = state.featuredItems)
-                    }
-                }
-
-                if (state.genres.isNotEmpty()) {
-                    item {
-                        GenreTabs(
-                            genres = state.genres,
-                            selectedGenreId = state.selectedGenreId,
-                            onGenreSelected = onGenreSelected
-                        )
-                    }
+                item {
+                    Text(
+                        "Bienvenue sur Conflux",
+                        style = AppTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
                 }
 
                 val currentSections = state.selectedGenreId?.let { state.browseSections[it] }
@@ -404,6 +406,12 @@ private fun HomeSection(
 ) {
     val rowState = rememberLazyListState()
 
+    val trackItems = items.filterIsInstance<MetadataBrowseItem.Track>()
+    if (items.isNotEmpty() && trackItems.size == items.size) {
+        TrackListSection(title = title, subtitle = subtitle, tracks = trackItems, modifier = modifier)
+        return
+    }
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -474,6 +482,91 @@ private fun GenreTabs(
                     color = if (selected) Color(0xFF0A0C1F) else Color.White,
                     fontWeight = FontWeight.SemiBold
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackListSection(
+    title: String,
+    subtitle: String?,
+    tracks: List<MetadataBrowseItem.Track>,
+    modifier: Modifier = Modifier
+) {
+    val audioPlayerQueue: AudioPlayerQueue = koinInject()
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = title,
+            style = AppTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
+        if (!subtitle.isNullOrEmpty()) {
+            Text(
+                text = subtitle,
+                style = AppTheme.typography.labelMedium,
+                color = AppTheme.colors.onSurfaceVariant
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White.copy(alpha = 0.05f))
+                .padding(vertical = 4.dp)
+        ) {
+            tracks.take(10).forEach { item ->
+                val track = item.data
+                val seconds = track.durationMs / 1000
+                val duration = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            scope.launch {
+                                audioPlayerQueue.load(
+                                    entries = listOf(QueueEntry.StreamingTrack(track = track, url = "")),
+                                    autoPlay = true,
+                                    startPosition = 0,
+                                    collectionEntry = null
+                                )
+                            }
+                        }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AsyncImage(
+                        model = (track.album?.thumbnails ?: track.thumbnails)?.firstOrNull()?.url,
+                        contentDescription = track.title,
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(6.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                    Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
+                        Text(
+                            text = track.title,
+                            style = AppTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = track.artists.joinToString { it.name } + " · " + duration,
+                            style = AppTheme.typography.bodySmall,
+                            color = AppTheme.colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
         }
     }

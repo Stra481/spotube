@@ -34,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import org.spotube.spotube.core.ui.theming.AppTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.PlatformType
 import org.spotube.spotube.getPlatform
@@ -85,9 +87,7 @@ private fun CompactSettingsScreen(settingsViewModel: SettingsViewModel) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         ApplicationMainBar(
-            title = {
-                Text(stringResource(Res.string.settings_screen_title))
-            },
+            title = {},
             backButton = false
         )
         CompactSettingsContent(
@@ -119,6 +119,15 @@ private fun CompactSettingsContent(
                 .widthIn(max = 1280.dp)
                 .align(Alignment.TopCenter),
             contentPadding = contentPadding) {
+            item {
+                Text(
+                    stringResource(Res.string.settings_screen_title),
+                    style = AppTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = AppTheme.colors.onSurface,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+            }
             pluginsSection(
                 navigatorCommands = navigatorCommands)
             if (settings != null) {
